@@ -46,6 +46,25 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 @media (hover:none) and (pointer:coarse){
  .touch{display:flex!important}
  .desktop-hint{display:none}
+ /* Remove the old desktop footer row so it cannot sit underneath mobile controls. */
+ .bottom{display:block!important}
+ .bottom .status{display:none!important}
+ /* Keep sound and pause available, but move them above the mobile action buttons. */
+ .bottom .controls{
+   position:absolute;
+   right:14px;
+   bottom:calc(max(16px,env(safe-area-inset-bottom)) + 76px);
+   display:flex;
+   gap:6px;
+   z-index:7;
+ }
+ .bottom .controls .ui-btn{
+   min-height:32px;
+   padding:6px 9px;
+   border-radius:10px;
+   font-size:9px;
+   background:rgba(10,18,31,.92);
+ }
 }
 </style>
 </head>
