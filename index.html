@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101827">
+<title>Stickman Runner: Hyper Speed Battle</title>
+<style>
+:root{--bg:#101827;--panel:rgba(10,18,31,.78);--line:rgba(255,255,255,.13);--muted:#9eacc0;--cyan:#62e8f2;--mint:#5ce6bf;--pink:#ff638e}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#f5f8fc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:flex;align-items:center;justify-content:center}#app{position:relative;width:100%;height:100dvh;max-width:1600px;max-height:1000px;overflow:hidden;isolation:isolate;background:#18283b}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;inset:0;padding:clamp(12px,2vw,24px);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-size:clamp(12px,1.7vw,18px);font-weight:950;letter-spacing:.1em;text-transform:uppercase;text-shadow:0 2px 14px #0008}.brand span{display:block;margin-top:4px;color:var(--cyan);font-size:.65em;letter-spacing:.22em}
+.stats{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.stat{min-width:76px;padding:8px 11px;border:1px solid var(--line);border-radius:13px;background:var(--panel);backdrop-filter:blur(12px);box-shadow:0 8px 24px #0002}.stat small{display:block;color:var(--muted);font-size:9px;font-weight:850;letter-spacing:.13em}.stat strong{font-size:clamp(13px,1.8vw,19px);font-variant-numeric:tabular-nums}
+.bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.status{border:1px solid var(--line);border-radius:12px;padding:9px 13px;background:var(--panel);font-size:10px;font-weight:900;letter-spacing:.12em}.status b{color:var(--cyan)}
+.controls{display:flex;gap:7px;pointer-events:auto;align-items:center;flex-wrap:wrap;justify-content:flex-end}.action-control{display:none!important}.ui-btn,.touch-btn{border:1px solid var(--line);border-radius:12px;padding:10px 13px;background:rgba(10,18,31,.86);color:#fff;font-weight:900;cursor:pointer;backdrop-filter:blur(10px)}.ui-btn:hover,.touch-btn:active{border-color:var(--cyan);background:#1b3449}
+.touch{position:absolute;left:14px;right:14px;bottom:max(16px,env(safe-area-inset-bottom));display:none!important;justify-content:space-between;align-items:center;gap:10px;pointer-events:none;z-index:6}.touch-group{display:flex;gap:10px;align-items:center}.touch-btn{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:6px;min-width:clamp(68px,19vw,92px);min-height:clamp(58px,15vw,72px);padding:10px 12px;font-size:11px;letter-spacing:.06em;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 8px 22px #0004}.touch-btn.attack{min-width:clamp(78px,22vw,104px);border-color:#ff638e99;color:#ffc2d2;background:linear-gradient(145deg,#54263fef,#241a30f5)}.touch-btn:active{transform:scale(.94);filter:brightness(1.2)}
+.battlebar{position:absolute;z-index:3;top:clamp(82px,12vh,126px);left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 30px));padding:12px 14px;border:1px solid #ff638e66;border-radius:15px;background:rgba(8,14,25,.84);backdrop-filter:blur(12px);pointer-events:none}.barline{display:flex;justify-content:space-between;gap:12px;margin:7px 0 5px;font-size:10px;font-weight:900;letter-spacing:.12em}.meter{height:8px;border-radius:99px;background:#ffffff20;overflow:hidden}.meter i{display:block;width:100%;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff557f,#ffb36b);transition:width .12s}.meter.player i{background:linear-gradient(90deg,#45dfb6,#62e8f2)}.battlefoot{display:flex;justify-content:space-between;margin-top:8px;color:var(--muted);font-size:10px;font-weight:800}
+.overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:#050a13a8;backdrop-filter:blur(8px);pointer-events:auto}.panel{position:relative;z-index:21;pointer-events:auto}.primary{position:relative;z-index:22;pointer-events:auto;touch-action:manipulation}.panel{width:min(500px,94vw);padding:clamp(22px,4vw,38px);border:1px solid #ffffff24;border-radius:24px;background:linear-gradient(145deg,#172a40f5,#0b1422f5);box-shadow:0 25px 90px #0009;text-align:center}.kicker{color:var(--cyan);font-size:10px;font-weight:950;letter-spacing:.25em}.panel h1{margin:12px 0;font-size:clamp(27px,5vw,45px);line-height:1.02;letter-spacing:-.045em}.panel p{color:#afbed0;font-size:14px;line-height:1.65}.primary{margin-top:10px;border:0;border-radius:13px;padding:14px 25px;background:linear-gradient(110deg,#45d9e9,#66efc1);color:#09202b;font-weight:950;letter-spacing:.1em;cursor:pointer}.hint{margin-top:16px!important;font-size:11px!important;color:#8798ad!important}
+.hidden{display:none!important}
+@media(max-width:650px){
+ .top{gap:5px}.brand{max-width:105px;font-size:11px}
+ .stats{max-width:72%;gap:5px}.stat{min-width:58px;padding:6px 7px}
+ .stat small{font-size:8px}.stat strong{font-size:13px}
+ .touch-group{gap:8px}
+ .touch-btn{min-width:clamp(62px,18vw,82px);min-height:58px;padding:8px 9px;font-size:10px}
+ .touch-btn.attack{min-width:clamp(76px,21vw,96px)}
+ .controls{gap:5px}.controls .ui-btn{padding:7px 9px;font-size:10px}
+ .status{font-size:8px;padding:8px}
+ .battlebar{top:clamp(76px,12vh,104px);padding:10px 12px}
+ .desktop-hint{display:none}
+}
+@media(max-width:380px){
+ .hud{padding:10px}
+ .touch{left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom))}
+ .touch-group{gap:6px}
+ .touch-btn{min-width:58px;min-height:54px;padding:7px;font-size:9px}
+ .touch-btn.attack{min-width:70px}
+ .brand{max-width:86px;font-size:10px}
+ .stats{max-width:74%;gap:4px}
+ .stat{min-width:52px;padding:5px 6px}
+ .controls .ui-btn{padding:6px 7px;font-size:9px}
+}
+
+@media (hover:none) and (pointer:coarse){
+ .touch{display:flex!important}
+ .desktop-hint{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="game"></canvas>
+<div class="hud">
+ <div class="top">
+  <div class="brand">STICKMAN RUNNER<span>HYPER SPEED BATTLE</span></div>
+  <div class="stats">
+   <div class="stat"><small>SCORE</small><strong id="score">00000</strong></div>
+   <div class="stat"><small>SPEED</small><strong id="speed">1.0x</strong></div>
+   <div class="stat"><small>LEVEL</small><strong id="level">01</strong></div>
+  </div>
+ </div>
+ <div class="bottom">
+  <div class="status"><b id="status">READY</b> · <span id="hintStatus">RUN & SURVIVE</span></div>
+  <div class="controls"><button type="button" class="ui-btn" id="soundBtn">♫ SOUND ON</button><button type="button" class="ui-btn" id="pauseBtn">Ⅱ PAUSE</button></div>
+ </div>
+</div>
+<div id="battlebar" class="battlebar hidden">
+ <div class="barline"><span>PLAYER</span><span id="playerHpText">100 / 100 HP</span></div><div class="meter player"><i id="playerHpBar"></i></div>
+ <div class="barline"><span id="enemyName">VOIDLING</span><span id="enemyHpText">60 / 60 HP</span></div><div class="meter"><i id="enemyHpBar"></i></div>
+ <div class="battlefoot"><span>THREAT <b id="threat">LOW</b></span><span>TIME <b id="timer">20.0s</b></span></div>
+</div>
+<div class="touch">
+ <div class="touch-group"><button type="button" class="touch-btn" id="jumpBtn"><span aria-hidden="true">↑</span> JUMP</button><button type="button" class="touch-btn" id="duckBtn"><span aria-hidden="true">↓</span> DUCK</button></div>
+ <div class="touch-group"><button type="button" class="touch-btn attack" id="attackBtn"><span aria-hidden="true">⚔</span> ATTACK</button></div>
+</div>
+<div class="overlay" id="startOverlay"><div class="panel"><div class="kicker">ENDLESS RUNNER · MONSTER ARENA</div><h1>STICKMAN<br>HYPER BATTLE</h1><p>Lari sejauh mungkin, hindari rintangan, lalu kalahkan monster dengan serangan pedang. Kalahkan setiap monster untuk membuka level berikutnya.</p><button type="button" class="primary" id="startBtn">START GAME</button><p class="hint desktop-hint">LEFT CLICK = JUMP · SPACE (HOLD) = DUCK · ENTER = ATTACK</p></div></div>
+<div class="overlay hidden" id="gameOverOverlay"><div class="panel"><div class="kicker">RUN ENDED</div><h1>GAME OVER</h1><p id="gameOverText">Kamu terkena rintangan.</p><button class="primary" id="retryBtn">PLAY AGAIN</button></div></div>
+<div class="overlay hidden" id="victoryOverlay"><div class="panel"><div class="kicker">BATTLE CLEARED</div><h1>MONSTER DEFEATED</h1><p id="victoryText">Arena berikutnya sudah terbuka.</p><button class="primary" id="continueBtn">CONTINUE RUN</button></div></div>
+<div class="overlay hidden" id="pauseOverlay"><div class="panel"><div class="kicker">PAUSED</div><h1>TAKE A BREATH</h1><p>Permainan sedang dijeda.</p><button class="primary" id="resumeBtn">RESUME</button></div></div>
+</div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('game'),ctx=canvas.getContext('2d');
+let W=0,H=0,dpr=1,ground=0,last=0,raf=0;
+const state={mode:'idle',score:0,distance:0,speed:390,level:1,defeated:0,spawn:0,night:0,shake:0,muted:false};
+const player={x:0,y:0,vy:0,r:13,run:0,jump:false,duck:false,attack:0,attackCooldown:0,flash:0,hp:100};
+let obstacles=[],particles=[],enemy=null;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a);
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ground=H*.79;if(!player.x)player.x=Math.max(72,W*.17);if(!player.jump)player.y=ground;}
+addEventListener('resize',resize);resize();
+function setMode(mode){state.mode=mode;$('status').textContent=({idle:'NOT STARTED',run:'RUNNING',battle:'BATTLE',over:'GAME OVER',victory:'VICTORY',paused:'PAUSED'})[mode]||'READY';$('hintStatus').textContent=mode==='battle'?'DEFEAT THE MONSTER':'RUN & SURVIVE';}
+function hud(){ $('score').textContent=String(Math.floor(state.score)).padStart(5,'0');$('speed').textContent=(state.speed/390).toFixed(1)+'x';$('level').textContent=String(state.level).padStart(2,'0'); }
+function show(id){$(id).classList.remove('hidden')}function hide(id){$(id).classList.add('hidden')}
+function sound(freq=440,dur=.08){if(state.muted)return;try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.045,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+dur);o.onended=()=>a.close()}catch(e){}}
+function reset(){hide('startOverlay');state.score=0;state.distance=0;state.speed=390;state.level=1;state.defeated=0;state.spawn=.8;state.shake=0;player.hp=100;player.vy=0;player.jump=false;player.duck=false;player.run=0;player.attack=0;player.attackCooldown=0;player.flash=0;player.y=ground;obstacles=[];particles=[];enemy=null;hide('gameOverOverlay');hide('victoryOverlay');hide('pauseOverlay');hide('battlebar');hud();setMode('run');}
+function start(){
+ if(state.mode==='run'||state.mode==='battle')return;
+ reset();
+ last=performance.now();
+ // Loop utama sudah berjalan sejak halaman dibuka; reset waktu agar tidak ada lonjakan delta.
+}
+function gameOver(reason){if(state.mode==='over')return;setMode('over');$('gameOverText').textContent=reason;show('gameOverOverlay');hide('battlebar');sound(130,.25)}
+function jump(){if(state.mode!=='run'||player.jump||player.duck)return;player.vy=-790;player.jump=true;sound(520)}
+function duck(on){if(state.mode==='run')player.duck=on}
+function slash(){if(state.mode!=='battle'||!enemy||player.attackCooldown>0)return;player.attack=.23;player.attackCooldown=.43;const dx=enemy.x-player.x;const range=W<600?Math.min(190,W*.42):215;if(dx>0&&dx<=range){const damage=28+Math.min(12,state.defeated*2);enemy.hp=Math.max(0,enemy.hp-damage);enemy.flash=.18;burst(enemy.x-12,ground-72,'#ff7ca2',14);state.shake=4;sound(680,.12);updateBattleHud();if(enemy.hp<=0)winBattle();}else sound(240,.05);}
+function startBattle(){obstacles=[];player.duck=false;enemy={x:Math.min(W-48,player.x+Math.min(155,W*.32)),hp:60+state.level*18,max:60+state.level*18,name:['VOIDLING','CRIMSON WRAITH','NIGHT STALKER','ABYSS GUARD'][Math.min(state.level-1,3)],flash:0,timer:22+Math.min(state.level*1.5,8)};setMode('battle');show('battlebar');updateBattleHud();sound(360,.2)}
+function updateBattleHud(){if(!enemy)return;$('playerHpText').textContent=player.hp+' / 100 HP';$('playerHpBar').style.width=player.hp+'%';$('enemyName').textContent=enemy.name;$('enemyHpText').textContent=Math.ceil(enemy.hp)+' / '+enemy.max+' HP';$('enemyHpBar').style.width=(enemy.hp/enemy.max*100)+'%';$('threat').textContent=state.level<3?'LOW':state.level<6?'MID':'HIGH';$('timer').textContent=enemy.timer.toFixed(1)+'s'}
+function winBattle(){if(!enemy)return;state.defeated++;state.score+=500+state.level*100;enemy=null;setMode('victory');hide('battlebar');$('victoryText').textContent='Monster berhasil dikalahkan. Total monster: '+state.defeated+'. Lanjutkan untuk menghadapi monster level '+(state.level+1)+'.';show('victoryOverlay');sound(820,.25);hud()}
+function continueRun(){state.level++;state.speed=390+Math.min(state.level*12,130);state.spawn=1.1;player.hp=100;hide('victoryOverlay');setMode('run');hud()}
+function burst(x,y,color,n){for(let i=0;i<n;i++)particles.push({x,y,vx:rand(-180,180),vy:rand(-210,60),life:rand(.25,.6),max:.6,color})}
+function update(dt){if(state.mode==='run'){state.distance+=state.speed*dt;state.score+=dt*12;state.speed=Math.min(1120,390+state.distance*.018+state.level*12);player.run+=dt*state.speed/78;player.attackCooldown=Math.max(0,player.attackCooldown-dt);player.attack=Math.max(0,player.attack-dt);player.flash=Math.max(0,player.flash-dt);
+ if(player.jump){player.vy+=1900*dt;player.y+=player.vy*dt;if(player.y>=ground){player.y=ground;player.vy=0;player.jump=false;}}
+ state.spawn-=dt;if(state.spawn<=0){const h=rand(36,63),w=rand(23,36);obstacles.push({x:W+30,w,h});state.spawn=rand(1.05,1.55)*Math.max(.58,470/state.speed);}
+ for(const o of obstacles){o.x-=state.speed*dt;const px=player.x,py=player.y;const playerBottom=player.duck?ground-14:py-4;const playerTop=player.duck?ground-34:py-68;const ox=o.x,oy=ground-o.h;if(px+19>ox&&px-12<ox+o.w&&playerBottom>oy&&playerTop<ground){gameOver('Stickman menabrak rintangan. Tekan PLAY AGAIN untuk memulai dari awal.');break;}}
+ obstacles=obstacles.filter(o=>o.x+o.w>-30);
+ if(state.score>=900&&state.defeated===0||state.score>=900+state.defeated*700&&state.score>900){startBattle();}
+ }else if(state.mode==='battle'){player.attackCooldown=Math.max(0,player.attackCooldown-dt);player.attack=Math.max(0,player.attack-dt);enemy.flash=Math.max(0,enemy.flash-dt);enemy.timer-=dt;if(enemy.timer<=0){player.hp=0;updateBattleHud();gameOver('Waktu pertarungan habis. Monster belum berhasil dikalahkan.');return;}updateBattleHud();}
+ for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.life-=dt;}particles=particles.filter(p=>p.life>0);state.shake=Math.max(0,state.shake-dt*18);hud();}
+function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function drawBackground(t){const night=(Math.sin(t*.000035)+1)/2;const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,`rgb(${Math.round(31-12*night)},${Math.round(55-20*night)},${Math.round(82-17*night)})`);sky.addColorStop(1,`rgb(${Math.round(75-32*night)},${Math.round(91-24*night)},${Math.round(111-15*night)})`);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ const sx=W*.78,sy=H*.2;ctx.globalAlpha=.75;ctx.fillStyle=night>.5?'#f0f3ff':'#ffd58b';ctx.beginPath();ctx.arc(sx,sy,25,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ for(let i=0;i<30;i++){const x=(i*137-state.distance*.04)% (W+30),y=35+(i*71%(H*.48));ctx.fillStyle='#ffffff';ctx.globalAlpha=.08+(i%3)*.04;ctx.fillRect(x<0?x+W:x,y,2,2);}ctx.globalAlpha=1;
+ ctx.fillStyle='#182537';ctx.beginPath();ctx.moveTo(0,H*.69);for(let x=0;x<=W+10;x+=20)ctx.lineTo(x,H*.69+Math.sin(x*.009+state.distance*.0008)*12);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ ctx.fillStyle='#263c4a';ctx.fillRect(0,ground,W,H-ground);ctx.fillStyle='#62e8f2';ctx.globalAlpha=.55;ctx.fillRect(0,ground,W,2);ctx.globalAlpha=1;
+ ctx.strokeStyle='#ffffff20';ctx.lineWidth=2;ctx.setLineDash([24,26]);ctx.lineDashOffset=-state.distance*.45;ctx.beginPath();ctx.moveTo(0,ground+30);ctx.lineTo(W,ground+30);ctx.stroke();ctx.setLineDash([]);
+}
+function drawStickman(){const x=player.x,y=player.y;ctx.save();ctx.translate(x,y);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=player.flash?'#ff6a8d':'#f4f7ff';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=5;
+ // Shadow pins the feet visually to the ground at all times.
+ ctx.save();ctx.globalAlpha=player.jump?Math.max(.12,.28-(ground-y)/500):.32;ctx.fillStyle='#07111c';ctx.beginPath();ctx.ellipse(0,4,player.jump?Math.max(10,22-(ground-y)*.025):22,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ if(player.duck){ctx.beginPath();ctx.arc(0,-30,11,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(10,-8);ctx.lineTo(25,-7);ctx.moveTo(7,-9);ctx.lineTo(-8,-2);ctx.moveTo(14,-8);ctx.lineTo(25,0);ctx.stroke();}
+ else{ctx.beginPath();ctx.arc(0,-68,12,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(0,-55);ctx.lineTo(0,-25);const swing=Math.sin(player.run)*13;ctx.moveTo(0,-49);ctx.lineTo(-12+swing*.35,-34);ctx.moveTo(0,-49);ctx.lineTo(13-swing*.35,-35);ctx.moveTo(0,-25);ctx.lineTo(-10+swing,-2);ctx.moveTo(0,-25);ctx.lineTo(10-swing,-2);ctx.stroke();}
+ if(player.attack>0){ctx.strokeStyle='#a8f7ff';ctx.lineWidth=4;ctx.shadowColor='#62e8f2';ctx.shadowBlur=16;ctx.beginPath();ctx.moveTo(9,-48);ctx.lineTo(42,-75);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(27,-54,30,-.9,.55);ctx.stroke();}
+ ctx.restore();}
+function drawCactus(o){ctx.save();ctx.translate(o.x,ground-o.h);ctx.fillStyle='#75d6a5';rounded(4,0,o.w-8,o.h,8);ctx.fill();ctx.fillRect(-4,o.h*.38,10,8);ctx.fillRect(o.w-6,o.h*.55,10,8);ctx.restore()}
+function drawEnemy(){if(!enemy)return;const x=enemy.x,y=ground-14;ctx.save();ctx.translate(x,y);ctx.shadowColor='#ff557f';ctx.shadowBlur=enemy.flash?28:15;ctx.fillStyle=enemy.flash?'#fff0f5':'#a33c68';ctx.strokeStyle='#ff719b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-34,-62);ctx.lineTo(-44,-99);ctx.lineTo(-12,-78);ctx.lineTo(25,-82);ctx.lineTo(42,-105);ctx.lineTo(38,-61);ctx.lineTo(30,-10);ctx.lineTo(0,5);ctx.lineTo(-30,-10);ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#ffd66d';ctx.beginPath();ctx.arc(-12,-61,5,0,7);ctx.arc(13,-61,5,0,7);ctx.fill();ctx.strokeStyle='#ffd1df';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-8,-34);ctx.lineTo(10,-34);ctx.stroke();ctx.restore();
+ const bw=104,bx=x-bw/2,by=ground-145;ctx.fillStyle='#09111e';rounded(bx,by,bw,25,7);ctx.fill();ctx.strokeStyle='#ffffff55';ctx.stroke();ctx.fillStyle='#fff';ctx.font='900 9px system-ui';ctx.textAlign='center';ctx.fillText(enemy.name+'  '+Math.ceil(enemy.hp)+'/'+enemy.max,x,by+10);ctx.fillStyle='#ff648c';rounded(bx+5,by+15,(bw-10)*enemy.hp/enemy.max,5,3);ctx.fill();}
+function draw(){ctx.save();if(state.shake>0)ctx.translate(rand(-state.shake,state.shake),rand(-state.shake,state.shake));drawBackground(performance.now());for(const o of obstacles)drawCactus(o);drawStickman();drawEnemy();for(const p of particles){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,3,0,7);ctx.fill();}ctx.globalAlpha=1;ctx.restore();}
+function loop(now){const dt=Math.min((now-last)/1000,.033);last=now;if(state.mode==='run'||state.mode==='battle')update(dt);draw();raf=requestAnimationFrame(loop)}
+const startButton=$('startBtn');
+startButton.type='button';
+startButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();start()});
+startButton.addEventListener('pointerup',e=>{if(e.pointerType==='touch'){e.preventDefault();e.stopPropagation();start()}});
+
+$('retryBtn').addEventListener('click',e=>{e.preventDefault();start()});
+$('continueBtn').addEventListener('click',e=>{e.preventDefault();continueRun()});
+$('pauseBtn').onclick=()=>{if(state.mode==='run'||state.mode==='battle'){state.previous=state.mode;setMode('paused');show('pauseOverlay')}};
+$('resumeBtn').onclick=()=>{hide('pauseOverlay');setMode(state.previous||'run');last=performance.now()};
+$('soundBtn').onclick=()=>{state.muted=!state.muted;$('soundBtn').textContent=state.muted?'♫ SOUND OFF':'♫ SOUND ON'};
+$('jumpBtn').oncontextmenu=e=>e.preventDefault();$('duckBtn').oncontextmenu=e=>e.preventDefault();$('attackBtn').oncontextmenu=e=>e.preventDefault();
+$('jumpBtn').onpointerdown=e=>{e.preventDefault();jump()};
+$('duckBtn').onpointerdown=e=>{e.preventDefault();duck(true)};
+$('duckBtn').onpointerup=$('duckBtn').onpointercancel=$('duckBtn').onpointerleave=()=>duck(false);
+$('attackBtn').onpointerdown=e=>{e.preventDefault();slash()};
+addEventListener('keydown',e=>{
+ if(e.code==='Space'){e.preventDefault();duck(true)}
+ if(e.code==='Enter'){e.preventDefault();slash()}
+ if(e.code==='Escape'&&state.mode==='paused')$('resumeBtn').click()
+});
+addEventListener('keyup',e=>{if(e.code==='Space')duck(false)});
+canvas.addEventListener('pointerdown',e=>{if(e.button===0){e.preventDefault();jump()}});
+
+setMode('idle');hud();last=performance.now();show('startOverlay');draw();raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
